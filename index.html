@@ -89,7 +89,13 @@ function render(){
  document.getElementById('reset').textContent=armedReset?'Точно сбросить?':'Сбросить отметки';
  save();
 }
-document.getElementById('rnd').onclick=()=>go('r');
+document.getElementById('rnd').onclick=()=>{
+  newRand();
+  cur='r';
+  location.hash='random';
+  save();
+  render();
+};
 document.getElementById('reset').onclick=()=>{if(!armedReset){armedReset=true;render();setTimeout(()=>{armedReset=false;render()},3000)}else{marks[cur]=new Array(25).fill(false);armedReset=false;save();render()}};
 document.getElementById('again').onclick=()=>{if(!armedAgain){armedAgain=true;render();setTimeout(()=>{armedAgain=false;render()},3000)}else{newRand();armedAgain=false;save();render()}};
 document.getElementById('bigger').onclick=()=>{scale=Math.min(1.5,scale+0.1);render()};
