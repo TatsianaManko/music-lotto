@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -56,13 +57,14 @@ button {
 
 .actions {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  gap: 6px;
   margin-bottom: 12px;
+  align-items: stretch;
 }
 
 .action {
-  width: 100%;
+  min-width: 0;
   font-size: 16px;
   font-weight: 700;
   padding: 13px 10px;
@@ -73,9 +75,19 @@ button {
 }
 
 .action.primary {
+  flex: 9;
   background: var(--accent);
   border-color: var(--accent);
   color: white;
+}
+
+.action.share {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .action:active { opacity: .8; }
@@ -289,6 +301,7 @@ button {
   #grid { gap: 4px; }
   .c { padding: 3px 2px; }
   h1 { font-size: 23px; }
+  .action.primary { font-size: 14px; }
 }
 </style>
 </head>
@@ -306,8 +319,8 @@ button {
   <button class="action primary" id="newCard">
     🎲 Получить новую карточку
   </button>
-  <button class="action" id="shareCard">
-    🔗 Поделиться карточкой
+  <button class="action share" id="shareCard" aria-label="Поделиться карточкой" title="Поделиться карточкой">
+    🔗
   </button>
 </div>
 
@@ -315,7 +328,7 @@ button {
 
 <div class="progress">
   <div class="progress-info">
-    <span>Твой прогресс</span>
+    <span>Прогресс</span>
     <strong id="progressText">0 / 16</strong>
   </div>
   <div class="progress-track">
@@ -336,7 +349,7 @@ button {
   <div class="celebration-card">
     <div class="emoji" id="celebrationEmoji">🎉</div>
     <h2 id="celebrationTitle">Ура!</h2>
-    <p id="celebrationText">Ты собрала линию!</p>
+    <p id="celebrationText">Линия собрана! Кричи БИНГО!</p>
     <button id="closeCelebration">Продолжить</button>
   </div>
 </div>
@@ -431,7 +444,6 @@ LINES.push([0,5,10,15], [3,6,9,12]);
 let card = [];
 let marks = [];
 let cardKey = "random";
-let celebrationTimer = null;
 
 const grid = document.getElementById("grid");
 const statusBox = document.getElementById("status");
@@ -518,12 +530,67 @@ function getWins() {
   return LINES.filter(line => line.every(i => marks[i]));
 }
 
-/* Вибрация */
+/* Звук аплодисментов */
 
-function vibrate() {
-  if ("vibrate" in navigator) {
-    navigator.vibrate([120, 60, 120]);
-  }
+function playApplause() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext) return;
+
+    const audio = new AudioContext();
+
+    audio.resume().then(() => {
+      const duration = 2.8;
+      const sampleRate = audio.sampleRate;
+      const buffer = audio.createBuffer(
+        1,
+        sampleRate * 0.12,
+        sampleRate
+      );
+
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const now = audio.currentTime;
+
+      for (let i = 0; i < 95; i++) {
+        const source = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+
+        const start = now + Math.random() * duration;
+        const length = 0.025 + Math.random() * 0.045;
+
+        source.buffer = buffer;
+
+        filter.type = "highpass";
+        filter.frequency.value = 500 + Math.random() * 1200;
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(
+          0.08 + Math.random() * 0.12,
+          start + 0.005
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          start + length
+        );
+
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audio.destination);
+
+        source.start(start);
+        source.stop(start + length + 0.01);
+      }
+
+      setTimeout(() => audio.close(), 4000);
+    }).catch(() => {});
+  } catch(e) {}
 }
 
 /* Анимация поздравления */
@@ -533,14 +600,16 @@ function celebrate(full) {
     full ? "🏆" : "🎉";
 
   document.getElementById("celebrationTitle").textContent =
-    full ? "БИНГО!" : "Ура! Линия!";
+    full ? "БИНГО!" : "Ура!";
 
   document.getElementById("celebrationText").textContent =
     full
-      ? "Вся карточка закрыта! Вот это удача!"
-      : "Отличная работа! Ты собрала целую линию!";
+      ? "Вся карточка закрыта! Кричи БИНГО!"
+      : "Ура! Линия собрана! Кричи БИНГО!";
 
   overlay.classList.add("show");
+
+  playApplause();
 
   document.querySelectorAll(".confetti").forEach(x => x.remove());
 
@@ -638,10 +707,8 @@ function toggleMark(index) {
   render();
 
   if (!wasFull && isFull) {
-    vibrate();
     celebrate(true);
   } else if (newWins > oldWins) {
-    vibrate();
     celebrate(false);
   }
 }
@@ -675,7 +742,7 @@ document.getElementById("shareCard").onclick = async () => {
 
   try {
     await navigator.clipboard.writeText(url);
-    alert("Ссылка на твою карточку скопирована! Отправляй её друзьям 🎄");
+    alert("Ссылка на карточку скопирована! Отправляй её друзьям 🎄");
   } catch(e) {
     prompt("Скопируй ссылку на свою карточку:", url);
   }
