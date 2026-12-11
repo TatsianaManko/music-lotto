@@ -3,331 +3,292 @@
 <head>
 <meta charset="utf-8">
 <title>Музыкальное бинго</title>
-<meta name="claude:search" content="Музыкальное новогоднее бинго для телефона. Получите случайную карточку или выберите одну из десяти готовых, отмечайте прозвучавшие песни касанием, страница сама показывает собранную линию и полную карточку.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <style>
-:root{
-box-sizing:border-box;
-padding-top:env(safe-area-inset-top,0px);
-padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#F6F1E7;
---fg:#1B2340;
---cell:#FFFFFF;
---line:#D6CBB6;
---muted:#5B6275;
---accent:#B8302F;
---mark:#FFD166;
---markfg:#1B2340;
---win:#2E8B57
+:root {
+  --bg: #F6F1E7;
+  --fg: #1B2340;
+  --cell: #FFFFFF;
+  --line: #D6CBB6;
+  --muted: #5B6275;
+  --accent: #B8302F;
+  --mark: #FFD166;
+  --markfg: #1B2340;
+  --win: #2E8B57;
 }
 
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+* { box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark){
-:root:not([data-theme="light"]){
---bg:#0F1F4B;
---fg:#F5F8FF;
---cell:#17295F;
---line:#3A4D8F;
---muted:#AAB6DD;
---accent:#FF8A8A;
---mark:#FFD166;
---markfg:#0F1F4B;
---win:#7BE0A4
-}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
-:root[data-theme="dark"]{
---bg:#0F1F4B;
---fg:#F5F8FF;
---cell:#17295F;
---line:#3A4D8F;
---muted:#AAB6DD;
---accent:#FF8A8A;
---mark:#FFD166;
---markfg:#0F1F4B;
---win:#7BE0A4
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 12px 32px;
 }
 
-*{box-sizing:border-box}
-
-body{
-margin:0;
-background:var(--bg);
-color:var(--fg);
-font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
--webkit-text-size-adjust:100%
+h1 {
+  font-size: 26px;
+  margin: 4px 0;
+  text-align: center;
 }
 
-main{
-max-width:560px;
-margin:0 auto;
-padding:16px 12px 32px
+.hint {
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-h1{
-font-size:26px;
-margin:4px 0 4px;
-text-align:center
+button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.hint{
-margin:0 0 12px;
-text-align:center;
-color:var(--muted);
-font-size:14px;
-line-height:1.4
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.rnd{
-display:block;
-width:100%;
-font:inherit;
-font-weight:700;
-font-size:17px;
-padding:12px;
-margin-bottom:8px;
-border-radius:12px;
-border:2px solid var(--line);
-background:var(--cell);
-color:var(--fg);
-cursor:pointer;
-transition:opacity .2s
+.action {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 13px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--cell);
+  color: var(--fg);
 }
 
-.rnd.on{
-background:var(--accent);
-border-color:var(--accent);
-color:#fff
+.action.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
 }
 
-.rnd:active{opacity:.8}
+.action:active { opacity: .8; }
 
-.tabs{
-display:grid;
-grid-template-columns:repeat(5,1fr);
-gap:6px;
-margin-bottom:12px
+#status {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 2px dashed var(--line);
 }
 
-.tabs button{
-font:inherit;
-font-weight:700;
-font-size:16px;
-padding:10px 0;
-border-radius:10px;
-border:2px solid var(--line);
-background:var(--cell);
-color:var(--fg)
+#status.line {
+  background: var(--win);
+  border-color: var(--win);
+  color: white;
 }
 
-.tabs button.on{
-background:var(--accent);
-border-color:var(--accent);
-color:#fff
+#status.full {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: var(--markfg);
 }
 
-.tabs button.won::after{content:" ★"}
+.progress { margin: 12px 0; }
 
-#status{
-min-height:48px;
-display:flex;
-align-items:center;
-justify-content:center;
-text-align:center;
-font-weight:700;
-font-size:17px;
-border-radius:12px;
-padding:8px 12px;
-margin-bottom:10px;
-border:2px dashed var(--line)
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-#status.line{
-background:var(--win);
-border:2px solid var(--win);
-color:#fff
+.progress-track {
+  height: 9px;
+  border-radius: 20px;
+  background: var(--line);
+  overflow: hidden;
 }
 
-#status.full{
-background:var(--mark);
-border:2px solid var(--mark);
-color:var(--markfg)
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: var(--win);
+  border-radius: 20px;
+  transition: width .25s ease;
 }
 
-/* Прогресс */
-
-.progress{margin:12px 0}
-
-.progress-info{
-display:flex;
-justify-content:space-between;
-margin-bottom:7px;
-font-size:14px;
-font-weight:700
+#grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.progress-track{
-height:9px;
-border-radius:20px;
-background:var(--line);
-overflow:hidden
+.c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  aspect-ratio: 1 / 1.15;
+  min-width: 0;
+  padding: 5px 3px;
+  border-radius: 9px;
+  border: 2px solid var(--line);
+  background: var(--cell);
+  color: var(--fg);
+  overflow: hidden;
+  line-height: 1.15;
+  word-break: break-word;
+  hyphens: auto;
+  position: relative;
+  transition: background .15s, transform .15s;
 }
 
-#progressFill{
-height:100%;
-width:0%;
-background:var(--win);
-border-radius:20px;
-transition:width .25s ease
+.c:active { transform: scale(.96); }
+
+.c b {
+  font-size: clamp(10px, 3.2vw, 15px);
+  font-weight: 750;
 }
 
-/* Карточка */
-
-#grid{
-display:grid;
-grid-template-columns:repeat(5,1fr);
-gap:4px
+.c i {
+  font-style: normal;
+  color: var(--muted);
+  font-size: clamp(9px, 2.7vw, 12px);
 }
 
-.c{
-font:inherit;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-text-align:center;
-gap:2px;
-aspect-ratio:1/1.15;
-padding:3px 2px;
-border-radius:8px;
-border:2px solid var(--line);
-background:var(--cell);
-color:var(--fg);
-overflow:hidden;
-line-height:1.15;
-word-break:break-word;
-hyphens:auto;
-position:relative;
-cursor:pointer;
--webkit-tap-highlight-color:transparent
+.c.on {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: var(--markfg);
 }
 
-.c b{
-font-size:calc(var(--fs,1)*clamp(9px,2.7vw,13px))
+.c.on i { color: var(--markfg); opacity: .8; }
+
+.c.on::after {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-size: 13px;
+  font-weight: 900;
 }
 
-.c i{
-font-style:normal;
-color:var(--muted);
-font-size:calc(var(--fs,1)*clamp(8px,2.2vw,11px))
+.c.w {
+  border-color: var(--win);
+  box-shadow: 0 0 0 2px var(--win);
 }
 
-.c.on{
-background:var(--mark);
-border-color:var(--mark);
-color:var(--markfg)
+.foot {
+  margin-top: 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.c.on i{
-color:var(--markfg);
-opacity:.8
+/* Поздравление */
+
+#celebration {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(15, 20, 40, .78);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
-.c.on::after{
-content:"✓";
-position:absolute;
-top:1px;
-right:4px;
-font-size:12px;
-font-weight:900
+#celebration.show { display: flex; }
+
+.celebration-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 340px;
+  padding: 30px 20px;
+  text-align: center;
+  border-radius: 22px;
+  background: #FFF8E9;
+  color: #1B2340;
+  box-shadow: 0 12px 50px rgba(0,0,0,.3);
+  animation: pop .45s ease both;
 }
 
-.c.w{
-border-color:var(--win);
-box-shadow:0 0 0 2px var(--win)
+.celebration-card .emoji {
+  font-size: 58px;
+  margin-bottom: 10px;
+  animation: bounce 1s infinite;
 }
 
-/* Настройки */
-
-.bar{
-display:flex;
-gap:8px;
-margin-top:14px
+.celebration-card h2 {
+  margin: 0 0 10px;
+  font-size: 27px;
 }
 
-.bar button{
-flex:1;
-font:inherit;
-font-size:15px;
-padding:10px;
-border-radius:10px;
-border:2px solid var(--line);
-background:var(--cell);
-color:var(--fg)
+.celebration-card p {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
-.manual,.settings{
-margin:10px 0;
-color:var(--muted);
-font-size:14px
+.celebration-card button {
+  border: 0;
+  border-radius: 12px;
+  background: #B8302F;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 24px;
 }
 
-.manual summary,.settings summary{
-cursor:pointer;
-padding:10px;
-text-align:center;
-border:1px solid var(--line);
-border-radius:10px;
-background:var(--cell);
-list-style:none
+@keyframes pop {
+  from { transform: scale(.65); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
-.manual summary::-webkit-details-marker,
-.settings summary::-webkit-details-marker{
-display:none
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-9px) rotate(-7deg); }
 }
 
-.manual summary::after,
-.settings summary::after{
-content:" ▾";
-font-size:12px
+.confetti {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation: fall 3s linear forwards;
 }
 
-.manual[open] summary::after,
-.settings[open] summary::after{
-content:" ▴"
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: .2;
+  }
 }
 
-.manual .tabs{margin-top:10px}
-
-.settings .bar{
-margin-top:8px
-}
-
-.settings .bar button{
-font-size:13px;
-padding:8px
-}
-
-.settings .bar button:last-child{
-font-size:12px
-}
-
-.foot{
-margin-top:14px;
-text-align:center;
-color:var(--muted);
-font-size:13px;
-line-height:1.4
-}
-
-@media(max-width:380px){
-main{padding:12px 8px 24px}
-#grid{gap:3px}
-.c{padding:2px 1px}
-h1{font-size:23px}
+@media(max-width:380px) {
+  main { padding: 12px 8px 24px; }
+  #grid { gap: 4px; }
+  .c { padding: 3px 2px; }
+  h1 { font-size: 23px; }
 }
 </style>
 </head>
@@ -341,296 +302,404 @@ h1{font-size:23px}
 Поймай свой хит! Отмечай песни, когда они звучат.
 </p>
 
-<button class="rnd" id="rnd">
-🎲 Получить новую карточку
-</button>
+<div class="actions">
+  <button class="action primary" id="newCard">
+    🎲 Получить новую карточку
+  </button>
+  <button class="action" id="shareCard">
+    🔗 Поделиться карточкой
+  </button>
+</div>
 
-<details class="manual">
-<summary>Выбрать готовую карточку вручную</summary>
-<div class="tabs" id="tabs"></div>
-</details>
-
-<div id="status"></div>
+<div id="status">Удачи в игре! 🎶</div>
 
 <div class="progress">
-<div class="progress-info">
-<span>Твой прогресс</span>
-<strong id="progressText">0 / 25</strong>
-</div>
-<div class="progress-track">
-<div id="progressFill"></div>
-</div>
+  <div class="progress-info">
+    <span>Твой прогресс</span>
+    <strong id="progressText">0 / 16</strong>
+  </div>
+  <div class="progress-track">
+    <div id="progressFill"></div>
+  </div>
 </div>
 
 <div id="grid"></div>
 
-<details class="settings">
-<summary>Настройки карточки</summary>
-<div class="bar">
-<button id="smaller">A−</button>
-<button id="bigger">A+</button>
-<button id="reset">Сбросить отметки</button>
-</div>
-</details>
-
 <p class="foot">
-Линия — это 5 отмеченных клеток в ряду, столбце или по диагонали.
+Линия — это 4 отмеченные клетки в ряду, столбце или по диагонали.<br>
 Каждый участник играет на своём телефоне.
 </p>
 
 </main>
 
+<div id="celebration">
+  <div class="celebration-card">
+    <div class="emoji" id="celebrationEmoji">🎉</div>
+    <h2 id="celebrationTitle">Ура!</h2>
+    <p id="celebrationText">Ты собрала линию!</p>
+    <button id="closeCelebration">Продолжить</button>
+  </div>
+</div>
+
 <script>
-const CARDS=[[["Снег кружится","ВИА Пламя"],["Пять минут","Людмила Гурченко"],["Новогодняя","Верка Сердючка"],["Остров невезения","Андрей Миронов"],["Расскажи, Снегурочка","Клара Румянова"],["Лучший город Земли","Муслим Магомаев"],["Feliz Navidad","Jose Feliciano"],["Money, Money, Money","ABBA"],["Верхом на звезде","Найе Борзов"],["На Тихорецкую","Алла Пугачева"],["Дорога","АукцЫон"],["Песня о снежинке","Евгений Крылатов"],["Комарово","Игорь Скляр"],["Gimme! Gimme! Gimme!","ABBA"],["Новогодняя","Дискотека Авария"],["У природы нет плохой погоды","Алиса Фрейндлих"],["All I want for Christmas is u","traditional"],["Александра","из к/ф «Москва слезам не верит»"],["Я шагаю по Москве","Никита Михалков"],["Острова","Владимир Пресняков"],["Коляда","Иван Купала"],["Мне нравится, что вы больны","Алла Пугачева"],["Валенки","Лидия Русланова"],["Dschinghis Khan","Dschinghis Khan"],["Кабы не было зимы","Валентина Толкунова"]],[["Money, Money, Money","ABBA"],["Расскажи, Снегурочка","Клара Румянова"],["Я шагаю по Москве","Никита Михалков"],["It’s the most wonderful time of the year","Andy Williams"],["Зима","Эдуард Хиль"],["Пять минут","Людмила Гурченко"],["Кабы не было зимы","Валентина Толкунова"],["Новогодняя","Дискотека Авария"],["Dschinghis Khan","Dschinghis Khan"],["Королева красоты","Муслим Магомаев"],["Мне нравится, что вы больны","Алла Пугачева"],["Александра","из к/ф «Москва слезам не верит»"],["На белом покрывале января","Сергей Васюта"],["Dancing Queen","ABBA"],["Бабочка","Обыкновенное чудо"],["Валенки","Лидия Русланова"],["Дорога","АукцЫон"],["На Тихорецкую","Алла Пугачева"],["Moscow Never Sleeps","DJ SMASH"],["It’s beginning to look a lot like Christmas","Michael Buble"],["У природы нет плохой погоды","Алиса Фрейндлих"],["Снег кружится","ВИА Пламя"],["Верхом на звезде","Найе Борзов"],["Бухгалтер","Комбинация"],["Let it Snow! Let it Snow! Let it Snow!","Dean Martin"]],[["Песня мушкетеров","Три мушкетера"],["Есть только миг","Олег Анофриев"],["Чёрный кот","Тамара Миансарова"],["Песенка о медведях","Аида Ведищева"],["Разговор со счастьем","Валерий Золотухин"],["Happy New Year","ABBA"],["Rasputin","Boney M."],["На белом покрывале января","Сергей Васюта"],["Позвони мне, позвони","Ирина Муравьева"],["Белая ночь","Форум"],["Если б я был султан","Юрий Никулин"],["Moscow Never Sleeps","DJ SMASH"],["Snowman","Sia"],["Проснись и пой","Лариса Мондрус"],["Миллион алых роз","Алла Пугачева"],["Jingle Bell Rock","Bobby Helms"],["Все будет хорошо","Верка Сердючка"],["Три белых коня","Лариса Долина"],["Бухгалтер","Комбинация"],["Russian Girls","Комбинация"],["Королева красоты","Муслим Магомаев"],["Let it Snow! Let it Snow! Let it Snow!","Dean Martin"],["Песня про зайцев","Юрий Никулин"],["Dancing Queen","ABBA"],["Звенит январская вьюга","Нина Бродская"]],[["Happy New Year","ABBA"],["Jingle Bell Rock","Bobby Helms"],["Moscow Never Sleeps","DJ SMASH"],["Все будет хорошо","Верка Сердючка"],["Russian Girls","Комбинация"],["Чёрный кот","Тамара Миансарова"],["Бухгалтер","Комбинация"],["Миллион алых роз","Алла Пугачева"],["Никого не будет в доме","Микаэл Таривердиев"],["Лесной олень","Аида Ведищева"],["Let it Snow! Let it Snow! Let it Snow!","Dean Martin"],["Позвони мне, позвони","Ирина Муравьева"],["Звенит январская вьюга","Нина Бродская"],["Кап-кап-кап","Борис Кузнецов"],["Песня мушкетёров","Три мушкетера"],["Песенка о медведях","Аида Ведищева"],["Белая ночь","Форум"],["We wish u a Merry Christmas","traditional"],["Александра","из к/ф «Москва слезам не верит»"],["Песня о снежинке","Евгений Крылатов"],["Rasputin","Boney M."],["Snowman","Sia"],["Если у вас нету тети","Сергей Никитин"],["Видели ночь","Трио Эрденко"],["ИСКАЛА","Земфира"]],[["Снег кружится","ВИА Пламя"],["Я шагаю по Москве","Никита Михалков"],["Поворот","Машина времени"],["В лесу родилась елочка","traditional"],["Dschinghis Khan","Dschinghis Khan"],["Новогодняя песня","Уматурман"],["Money, Money, Money","ABBA"],["Опять метель","Алла Пугачева"],["Со мною вот что происходит","Сергей Никитин"],["Яблоки на снегу","Михаил Муромов"],["Песня мушкетёров","Три мушкетера"],["Хали-гали, паратрупер","Леприконсы"],["Никого не будет в доме","Микаэл Таривердиев"],["Видели ночь","Трио Эрденко"],["Зима-холода","Андрей Губин"],["We wish u a Merry Christmas","traditional"],["Снег над Ленинградом","Микаэл Таривердиев"],["It’s the most wonderful time of the year","Andy Williams"],["Белые розы","Ласковый май"],["Дорога","АукцЫон"],["Jingle Bells","Bing Crosby"],["Лесной олень","Аида Ведищева"],["А снег идет","Майя Кристалинска я"],["У природы нет плохой погоды","Алиса Фрейндлих"],["Бабочка","Обыкновенное чудо"]],[["Никого не будет в доме","Микаэл Таривердиев"],["Опять метель","Алла Пугачева"],["Rocking Son of Dschinghis Khan","Dschinghis Khan"],["Снег идёт","Глюк'oZa"],["Новогодняя","Дискотека Авария"],["Хали-гали, паратрупер","Леприконсы"],["Dschinghis Khan","Dschinghis Khan"],["Яблоки на снегу","Михаил Муромов"],["Нас не догонят","ТАТУ"],["Песня про зайцев","Юрий Никулин"],["Поворот","Машина времени"],["Со мною вот что происходит","Сергей Никитин"],["Happy New Year","ABBA"],["Зима","Эдуард Хиль"],["Острова","Владимир Пресняков"],["Зима-холода","Андрей Губин"],["Ой, мороз, мороз","traditional"],["Rockin’ around the Christmas tree","Brenda Lee"],["Яблоки на снегу","Михаил Муромов"],["Rasputin","Boney M."],["Дорога","АукцЫон"],["Белые розы","Ласковый май"],["We wish u a Merry Christmas","traditional"],["Jingle Bells","Bing Crosby"],["Новогодняя песня","Уматурман"]],[["Синий, синий иней","Новые Самоцветы"],["Седая ночь","Ласковый Май"],["Девочка-пай","Михаил Круг"],["Если у вас нету тети","Сергей Никитин"],["Коляда","Иван Купала"],["Last Christmas","Wham!"],["Я спросил у ясеня","Микаэл Таривердинов"],["Диалог у новогодней ёлки","Татьяна Никитина"],["Rocking Son of Dschinghis Khan","Dschinghis Khan"],["Новогодняя","Дискотека Авария"],["Ой, мороз, мороз","traditional"],["Завируха","ВИА Верасы"],["Кап-кап-кап","Борис Кузнецов"],["Gimme! Gimme! Gimme!","ABBA"],["Снег идёт","Глюк'oZa"],["У природы нет плохой погоды","Алиса Фрейндлих"],["Happy New Year","ABBA"],["Зима","Эдуард Хиль"],["ИСКАЛА","Земфира"],["Яблоки на снегу","Михаил Муромов"],["Лесной олень","Аида Ведищева"],["Звенит январская вьюга","Нина Бродская"],["Rasputin","Boney M."],["Белая ночь","Форум"],["Нас не догонят","ТАТУ"]],[["Снег идёт","Глюк'oZa"],["Кап-кап-кап","Борис Кузнецов"],["Rocking Son of Dschinghis Khan","Dschinghis Khan"],["Last Christmas","Wham!"],["Завируха","ВИА Верасы"],["Девочка-пай","Михаил Круг"],["Седая ночь","Ласковый Май"],["Коляда","Иван Купала"],["Синий, синий иней","Новые Самоцветы"],["Зима","Эдуард Хиль"],["Яблоки на снегу","Михаил Муромов"],["Feliz Navidad","Jose Feliciano"],["Александра","из к/ф «Москва слезам не верит»"],["Звенит январская вьюга","Нина Бродская"],["Опять метель","Алла Пугачева"],["Белые розы","Ласковый май"],["Лучший город Земли","Муслим Магомаев"],["Верхом на звезде","Найе Борзов"],["Нас не догонят","ТАТУ"],["Поворот","Машина времени"],["Хали-гали, паратрупер","Леприконсы"],["Песенка о медведях","Аида Ведищева"],["Чёрный кот","Тамара Миансарова"],["Зима-холода","Андрей Губин"],["На белом покрывале января","Сергей Васюта"]],[["Острова","Владимир Пресняков"],["На белом покрывале января","Сергей Васюта"],["Снег кружится","ВИА Пламя"],["Я шагаю по Москве","Никита Михалков"],["Happy New Year","ABBA"],["Три белых коня","Лариса Долина"],["Ветер перемен","Павел Смеян Татьяна Воронина"],["Песенка о медведях","Аида Ведищева"],["White Christmas","Bing Crosby"],["Белые снежинки","Геннадий Гладков"],["Dancing Queen","ABBA"],["Песня о снежинке","Евгений Крылатов"],["Пять минут","Людмила Гурченко"],["Снег над Ленинградом","Микаэл Таривердиев"],["It’s beginning to look a lot like Christmas","Michael Buble"],["Яблоки на снегу","Михаил Муромов"],["Winter wonderland","Bing Crosby"],["Все будет хорошо","Верка Сердючка"],["Кабы не было зимы","Валентина Толкунова"],["Хали-гали, паратрупер","Леприконсы"],["Песенка о хорошем настроении","Людмила Гурченко"],["Никого не будет в доме","Микаэл Таривердиев"],["Александра","из к/ф «Москва слезам не верит»"],["Rockin’ around the Christmas tree","Brenda Lee"],["Если б я был султан","Юрий Никулин"]],[["Миллион алых роз","Алла Пугачева"],["Зима","Эдуард Хиль"],["Feliz Navidad","Jose Feliciano"],["Позвони мне, позвони","Ирина Муравьева"],["Синий, синий иней","Новые Самоцветы"],["В лесу родилась елочка","traditional"],["It’s beginning to look a lot like Christmas","Michael Buble"],["Чёрный кот","Тамара Миансарова"],["Moscow Never Sleeps","DJ SMASH"],["Snowman","Sia"],["Разговор со счастьем","Валерий Золотухин"],["Девочка-пай","Михаил Круг"],["Let it Snow! Let it Snow! Let it Snow!","Dean Martin"],["Звенит январская вьюга","Нина Бродская"],["Александра","из к/ф «Москва слезам не верит»"],["Диалог у новогодней ёлки","Татьяна Никитина"],["Ветер перемен","Павел Смеян Татьяна Воронина"],["Russian Girls","Комбинация"],["White Christmas","Bing Crosby"],["Королева красоты","Муслим Магомаев"],["Лучший город Земли","Муслим Магомаев"],["Rocking Son of Dschinghis Khan","Dschinghis Khan"],["Песня мушкетёров","Три мушкетера"],["Ой, мороз, мороз","traditional"],["Новогодняя","Дискотека Авария"]]];
+/* Общий список песен */
 
-const POOL=[],seen=new Set();
+const POOL = [
+["Снег кружится","ВИА Пламя"],
+["Пять минут","Людмила Гурченко"],
+["Новогодняя","Верка Сердючка"],
+["Остров невезения","Андрей Миронов"],
+["Расскажи, Снегурочка","Клара Румянова"],
+["Лучший город Земли","Муслим Магомаев"],
+["Feliz Navidad","Jose Feliciano"],
+["Money, Money, Money","ABBA"],
+["На Тихорецкую","Алла Пугачева"],
+["Песня о снежинке","Евгений Крылатов"],
+["Комарово","Игорь Скляр"],
+["Gimme! Gimme! Gimme!","ABBA"],
+["Новогодняя","Дискотека Авария"],
+["All I Want for Christmas Is You","Mariah Carey"],
+["Я шагаю по Москве","Никита Михалков"],
+["Зима","Эдуард Хиль"],
+["It’s the Most Wonderful Time of the Year","Andy Williams"],
+["Кабы не было зимы","Валентина Толкунова"],
+["Королева красоты","Муслим Магомаев"],
+["На белом покрывале января","Сергей Васюта"],
+["Dancing Queen","ABBA"],
+["Moscow Never Sleeps","DJ SMASH"],
+["It’s Beginning to Look a Lot Like Christmas","Michael Bublé"],
+["Бухгалтер","Комбинация"],
+["Let It Snow! Let It Snow! Let It Snow!","Dean Martin"],
+["Песня мушкетёров","Три мушкетера"],
+["Есть только миг","Олег Анофриев"],
+["Чёрный кот","Тамара Миансарова"],
+["Песенка о медведях","Аида Ведищева"],
+["Разговор со счастьем","Валерий Золотухин"],
+["Happy New Year","ABBA"],
+["Rasputin","Boney M."],
+["Позвони мне, позвони","Ирина Муравьева"],
+["Если б я был султан","Юрий Никулин"],
+["Snowman","Sia"],
+["Миллион алых роз","Алла Пугачева"],
+["Jingle Bell Rock","Bobby Helms"],
+["Все будет хорошо","Верка Сердючка"],
+["Три белых коня","Лариса Долина"],
+["Песня про зайцев","Юрий Никулин"],
+["Звенит январская вьюга","Нина Бродская"],
+["Кап-кап-кап","Борис Кузнецов"],
+["We Wish You a Merry Christmas","traditional"],
+["ИСКАЛА","Земфира"],
+["Поворот","Машина времени"],
+["В лесу родилась елочка","traditional"],
+["Новогодняя песня","Уматурман"],
+["Опять метель","Алла Пугачева"],
+["Яблоки на снегу","Михаил Муромов"],
+["Хали-гали, паратрупер","Леприконсы"],
+["Зима-холода","Андрей Губин"],
+["Jingle Bells","Bing Crosby"],
+["Лесной олень","Аида Ведищева"],
+["Снег идёт","Глюк'oZa"],
+["Нас не догонят","ТАТУ"],
+["Ой, мороз, мороз","traditional"],
+["Rockin’ Around the Christmas Tree","Brenda Lee"],
+["Синий, синий иней","Новые Самоцветы"],
+["Седая ночь","Ласковый Май"],
+["Last Christmas","Wham!"],
+["Я спросил у ясеня","Микаэл Таривердиев"],
+["Завируха","ВИА Верасы"],
+["Ветер перемен","Павел Смеян, Татьяна Воронина"],
+["White Christmas","Bing Crosby"],
+["Winter Wonderland","Bing Crosby"],
+["Попытка № 5","ВИА ГРА"]
+];
 
-CARDS.forEach(c=>c.forEach(s=>{
-const k=s[0]+'|'+s[1];
-if(!seen.has(k)){
-seen.add(k);
-POOL.push(s)
-}
-}));
+/* Карточка 4 × 4 */
 
-let cur=1,marks={},scale=1,armedReset=false,rand=null;
+const SIZE = 16;
+const LINES = [];
 
-try{
-marks=JSON.parse(localStorage.getItem('bingo-marks')||'{}')||{};
-scale=parseFloat(localStorage.getItem('bingo-scale')||'1')||1;
-rand=JSON.parse(localStorage.getItem('bingo-rand')||'null')
-}catch(e){
-marks={}
-}
-
-function save(){
-try{
-localStorage.setItem('bingo-marks',JSON.stringify(marks));
-localStorage.setItem('bingo-scale',String(scale));
-localStorage.setItem('bingo-rand',JSON.stringify(rand));
-localStorage.setItem('bingo-last',String(cur))
-}catch(e){}
-}
-
-function validRand(r){
-return Array.isArray(r)&&r.length===25&&r.every(i=>Number.isInteger(i)&&i>=0&&i<POOL.length)
-}
-
-function newRand(){
-const a=POOL.map((_,i)=>i);
-for(let i=a.length-1;i>0;i--){
-const j=Math.floor(Math.random()*(i+1));
-const t=a[i];
-a[i]=a[j];
-a[j]=t
-}
-rand=a.slice(0,25);
-marks.r=new Array(25).fill(false)
-}
-
-function fromHash(){
-if(location.hash==='#random')return 'r';
-
-const m=/^#card-(\d+)$/.exec(location.hash);
-
-if(m){
-const n=parseInt(m[1],10);
-if(n>=1&&n<=CARDS.length)return n
-}
-
-let last=null;
-
-try{
-last=localStorage.getItem('bingo-last')
-}catch(e){}
-
-if(last&&last!=='r'&&+last>=1&&+last<=CARDS.length)return +last;
-
-return 'r'
-}
-
-function get(n){
-if(!Array.isArray(marks[n])||marks[n].length!==25){
-marks[n]=new Array(25).fill(false)
-}
-return marks[n]
-}
-
-const LINES=[];
-
-for(let r=0;r<5;r++){
-LINES.push([0,1,2,3,4].map(c=>r*5+c))
-}
-
-for(let c=0;c<5;c++){
-LINES.push([0,1,2,3,4].map(r=>r*5+c))
+for (let r = 0; r < 4; r++) {
+  LINES.push([0,1,2,3].map(c => r * 4 + c));
 }
 
-LINES.push([0,6,12,18,24],[4,8,12,16,20]);
-
-function wins(n){
-const m=get(n);
-return LINES.filter(l=>l.every(i=>m[i]))
+for (let c = 0; c < 4; c++) {
+  LINES.push([0,1,2,3].map(r => r * 4 + c));
 }
 
-function cardOf(n){
-return n==='r'?rand.map(i=>POOL[i]):CARDS[n-1]
+LINES.push([0,5,10,15], [3,6,9,12]);
+
+let card = [];
+let marks = [];
+let cardKey = "random";
+let celebrationTimer = null;
+
+const grid = document.getElementById("grid");
+const statusBox = document.getElementById("status");
+const overlay = document.getElementById("celebration");
+
+/* Случайная карточка */
+
+function makeCard() {
+  const indexes = POOL.map((_, i) => i);
+
+  for (let i = indexes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+
+  return indexes.slice(0, SIZE);
 }
 
-function go(n){
-location.hash=n==='r'?'random':'card-'+n;
-if(fromHash()!==cur){
-cur=fromHash();
-render()
-}
-}
-
-function render(){
-
-if(cur==='r'&&!validRand(rand)){
-newRand()
+function validCard(arr) {
+  return Array.isArray(arr) &&
+    arr.length === SIZE &&
+    arr.every(i => Number.isInteger(i) && i >= 0 && i < POOL.length) &&
+    new Set(arr).size === SIZE;
 }
 
-document.documentElement.style.setProperty('--fs',scale);
+/* Ссылка на карточку */
 
-document.getElementById('rnd').className='rnd'+(cur==='r'?' on':'');
+function encodeCard(arr) {
+  return "#share-" + arr.join(".");
+}
 
-const tabs=document.getElementById('tabs');
-tabs.innerHTML='';
+function readSharedCard() {
+  const match = location.hash.match(/^#share-([\d.]+)$/);
 
-CARDS.forEach((_,k)=>{
-const n=k+1;
-const b=document.createElement('button');
-b.textContent=n;
+  if (!match) return null;
 
-if(n===cur)b.className='on';
-if(wins(n).length)b.className+=' won';
+  const arr = match[1].split(".").map(Number);
 
-b.onclick=()=>go(n);
-tabs.appendChild(b)
+  return validCard(arr) ? arr : null;
+}
+
+function getCardFromStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("bingo-card"));
+
+    if (validCard(saved)) return saved;
+  } catch(e) {}
+
+  return makeCard();
+}
+
+/* Отметки */
+
+function storageKey() {
+  return "bingo-marks-" + cardKey;
+}
+
+function loadMarks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey()));
+
+    if (Array.isArray(saved) && saved.length === SIZE) {
+      marks = saved;
+      return;
+    }
+  } catch(e) {}
+
+  marks = new Array(SIZE).fill(false);
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(marks));
+
+    if (cardKey === "random") {
+      localStorage.setItem("bingo-card", JSON.stringify(card));
+    }
+  } catch(e) {}
+}
+
+/* Проверка линий */
+
+function getWins() {
+  return LINES.filter(line => line.every(i => marks[i]));
+}
+
+/* Вибрация */
+
+function vibrate() {
+  if ("vibrate" in navigator) {
+    navigator.vibrate([120, 60, 120]);
+  }
+}
+
+/* Анимация поздравления */
+
+function celebrate(full) {
+  document.getElementById("celebrationEmoji").textContent =
+    full ? "🏆" : "🎉";
+
+  document.getElementById("celebrationTitle").textContent =
+    full ? "БИНГО!" : "Ура! Линия!";
+
+  document.getElementById("celebrationText").textContent =
+    full
+      ? "Вся карточка закрыта! Вот это удача!"
+      : "Отличная работа! Ты собрала целую линию!";
+
+  overlay.classList.add("show");
+
+  document.querySelectorAll(".confetti").forEach(x => x.remove());
+
+  const colors = ["#FFD166", "#B8302F", "#2E8B57", "#6C8AE4", "#F08A5D"];
+
+  for (let i = 0; i < 55; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 1.5 + "s";
+    piece.style.animationDuration = (2 + Math.random() * 2) + "s";
+    overlay.appendChild(piece);
+  }
+}
+
+function closeCelebration() {
+  overlay.classList.remove("show");
+  document.querySelectorAll(".confetti").forEach(x => x.remove());
+}
+
+document.getElementById("closeCelebration").onclick = closeCelebration;
+
+overlay.addEventListener("click", e => {
+  if (e.target === overlay) closeCelebration();
 });
 
-const data=cardOf(cur);
-const m=get(cur);
-const w=wins(cur);
-const inW=new Set(w.flat());
+/* Отрисовка */
 
-const grid=document.getElementById('grid');
-grid.innerHTML='';
+function render() {
+  grid.innerHTML = "";
 
-data.forEach((s,i)=>{
-const b=document.createElement('button');
+  const wins = getWins();
+  const winningCells = new Set(wins.flat());
 
-b.className='c'+(m[i]?' on':'')+(inW.has(i)?' w':'');
-b.setAttribute('aria-pressed',m[i]);
+  card.forEach((songIndex, i) => {
+    const song = POOL[songIndex];
+    const button = document.createElement("button");
 
-const t=document.createElement('b');
-t.textContent=s[0];
-b.appendChild(t);
+    button.className =
+      "c" +
+      (marks[i] ? " on" : "") +
+      (winningCells.has(i) ? " w" : "");
 
-if(s[1]){
-const a=document.createElement('i');
-a.textContent=s[1];
-b.appendChild(a)
+    button.setAttribute("aria-pressed", String(!!marks[i]));
+
+    const title = document.createElement("b");
+    title.textContent = song[0];
+    button.appendChild(title);
+
+    const artist = document.createElement("i");
+    artist.textContent = song[1];
+    button.appendChild(artist);
+
+    button.onclick = () => toggleMark(i);
+
+    grid.appendChild(button);
+  });
+
+  const count = marks.filter(Boolean).length;
+
+  document.getElementById("progressText").textContent =
+    count + " / " + SIZE;
+
+  document.getElementById("progressFill").style.width =
+    (count / SIZE * 100) + "%";
+
+  if (count === SIZE) {
+    statusBox.className = "full";
+    statusBox.textContent = "🏆 Вся карточка закрыта! БИНГО!";
+  } else if (wins.length) {
+    statusBox.className = "line";
+    statusBox.textContent =
+      "🎉 Собрана линия (" + wins.length + ")!";
+  } else {
+    statusBox.className = "";
+    statusBox.textContent = "Отмечено " + count + " из " + SIZE;
+  }
+
+  save();
 }
 
-b.onclick=()=>{
-m[i]=!m[i];
-save();
-render()
+/* Отметка песни */
+
+function toggleMark(index) {
+  const oldWins = getWins().length;
+  const wasFull = marks.every(Boolean);
+
+  marks[index] = !marks[index];
+
+  const newWins = getWins().length;
+  const isFull = marks.every(Boolean);
+
+  save();
+  render();
+
+  if (!wasFull && isFull) {
+    vibrate();
+    celebrate(true);
+  } else if (newWins > oldWins) {
+    vibrate();
+    celebrate(false);
+  }
+}
+
+/* Новая карточка */
+
+document.getElementById("newCard").onclick = () => {
+  if (marks.some(Boolean)) {
+    const ok = confirm(
+      "Получить новую карточку? Текущие отметки останутся в памяти, но откроется другая карточка."
+    );
+
+    if (!ok) return;
+  }
+
+  card = makeCard();
+  marks = new Array(SIZE).fill(false);
+  cardKey = "random";
+
+  history.replaceState(null, "", location.pathname + location.search);
+
+  save();
+  closeCelebration();
+  render();
 };
 
-grid.appendChild(b)
-});
+/* Поделиться карточкой */
 
-const cnt=m.filter(Boolean).length;
-const st=document.getElementById('status');
+document.getElementById("shareCard").onclick = async () => {
+  const url = location.origin + location.pathname + location.search + encodeCard(card);
 
-document.getElementById('progressText').textContent=cnt+' / 25';
-document.getElementById('progressFill').style.width=(cnt/25*100)+'%';
-
-if(cnt===25){
-st.className='full';
-st.textContent='🏆 Вся карточка закрыта! Кричите «Бинго!»'
-}
-else if(w.length){
-st.className='line';
-st.textContent='🎉 Собрана линия ('+w.length+')! Кричите «Бинго!»'
-}
-else{
-st.className='';
-st.textContent='Отмечено '+cnt+' из 25'
-}
-
-document.getElementById('reset').textContent=
-armedReset?'Точно сбросить?':'Сбросить отметки';
-
-save()
-}
-
-/* Получить новую случайную карточку */
-
-document.getElementById('rnd').onclick=()=>{
-
-if(get(cur).some(Boolean)){
-if(!confirm('Получить новую карточку? Текущие отметки будут потеряны.')){
-return
-}
-}
-
-newRand();
-cur='r';
-location.hash='random';
-armedReset=false;
-save();
-render()
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Ссылка на твою карточку скопирована! Отправляй её друзьям 🎄");
+  } catch(e) {
+    prompt("Скопируй ссылку на свою карточку:", url);
+  }
 };
 
-/* Сброс отметок */
+/* Запуск */
 
-document.getElementById('reset').onclick=()=>{
+function init() {
+  const shared = readSharedCard();
 
-if(!armedReset){
-armedReset=true;
-render();
+  if (shared) {
+    card = shared;
+    cardKey = "shared-" + shared.join(".");
+  } else {
+    card = getCardFromStorage();
+    cardKey = "random";
+  }
 
-setTimeout(()=>{
-armedReset=false;
-render()
-},3000)
-
-}else{
-marks[cur]=new Array(25).fill(false);
-armedReset=false;
-save();
-render()
+  loadMarks();
+  save();
+  render();
 }
-};
 
-/* Изменение размера текста */
-
-document.getElementById('bigger').onclick=()=>{
-scale=Math.min(1.5,scale+0.1);
-render()
-};
-
-document.getElementById('smaller').onclick=()=>{
-scale=Math.max(0.8,scale-0.1);
-render()
-};
-
-/* Переключение карточек по ссылке */
-
-window.addEventListener('hashchange',()=>{
-cur=fromHash();
-render()
-});
-
-/* Первое открытие страницы */
-
-cur=fromHash();
-render();
-
+init();
 </script>
 </body>
 </html>
