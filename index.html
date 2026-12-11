@@ -417,7 +417,6 @@ let marks = [];
 let cardKey = "random";
 
 const grid = document.getElementById("grid");
-const statusBox = document.getElementById("status");
 const overlay = document.getElementById("celebration");
 
 /* Случайная карточка */
@@ -582,18 +581,6 @@ function render() {
 
   document.getElementById("progressFill").style.width =
     (count / SIZE * 100) + "%";
-
-  if (count === SIZE) {
-    statusBox.className = "full";
-    statusBox.textContent = "🏆 Вся карточка закрыта! БИНГО!";
-  } else if (wins.length) {
-    statusBox.className = "line";
-    statusBox.textContent =
-      "🎉 Собрана линия (" + wins.length + ")!";
-  } else {
-    statusBox.className = "";
-    statusBox.textContent = "Отмечено " + count + " из " + SIZE;
-  }
 
   save();
 }
