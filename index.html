@@ -91,32 +91,6 @@ button {
 
 .action:active { opacity: .8; }
 
-#status {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-weight: 700;
-  font-size: 15px;
-  border-radius: 12px;
-  padding: 8px;
-  margin-bottom: 10px;
-  border: 2px dashed var(--line);
-}
-
-#status.line {
-  background: var(--win);
-  border-color: var(--win);
-  color: white;
-}
-
-#status.full {
-  background: var(--mark);
-  border-color: var(--mark);
-  color: var(--markfg);
-}
-
 .progress { margin: 12px 0; }
 
 .progress-info {
@@ -322,8 +296,6 @@ button {
     🔗
   </button>
 </div>
-
-<div id="status">Удачи в игре! 🎶</div>
 
 <div class="progress">
   <div class="progress-info">
@@ -540,7 +512,7 @@ function celebrate(full) {
 
   document.getElementById("celebrationText").textContent =
     full
-      ? "Вся карточка закрыта! Кричи БИНГО!"
+      ? "Вся карточка закрыта!"
       : "Кричи БИНГО!";
 
   overlay.classList.add("show");
