@@ -277,10 +277,12 @@ button {
   .action.primary { font-size: 14px; }
 }
   /* блок с ссылкой на плейлист */
-  .playlist-link {
-  margin: 24px auto 10px;
-  padding: 16px;
-  max-width: 420px;
+ .playlist-link {
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  max-width: 380px;
+  margin: 10px auto 12px;
+  padding: 14px 12px;
   text-align: center;
   border: 1px solid #E8DCCB;
   border-radius: 16px;
@@ -695,7 +697,7 @@ init();
   
   <div class="playlist-link">
   <div class="playlist-link-title">🎵 Музыка для игры</div>
-  <p>Включи плейлист и отмечай песни по мере звучания</p>
+  <p>Включи случайный порядок воспроизведения и отмечай песни по мере звучания</p>
   <a
     href="https://music.yandex.ru/playlists/39c0a6e9-4000-9f1e-a62b-0a39368814ba"
     target="_blank"
