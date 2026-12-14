@@ -276,6 +276,38 @@ button {
   h1 { font-size: 23px; }
   .action.primary { font-size: 14px; }
 }
+  /* блок с ссылкой на плейлист */
+  .playlist-link {
+  margin: 24px auto 10px;
+  padding: 16px;
+  max-width: 420px;
+  text-align: center;
+  border: 1px solid #E8DCCB;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.playlist-link-title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.playlist-link p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.playlist-link a {
+  display: inline-block;
+  color: #A66D35;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.playlist-link a:hover {
+  text-decoration: underline;
+}
 </style>
 </head>
 
@@ -658,5 +690,19 @@ function init() {
 
 init();
 </script>
+
+/* блок с ссылкой на плейлист */
+  
+  <div class="playlist-link">
+  <div class="playlist-link-title">🎵 Музыка для игры</div>
+  <p>Включи плейлист и отмечай песни по мере звучания</p>
+  <a
+    href="https://music.yandex.ru/playlists/39c0a6e9-4000-9f1e-a62b-0a39368814ba"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Открыть плейлист в Яндекс Музыке ↗
+  </a>
+</div>
 </body>
 </html>
